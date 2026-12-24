@@ -110,12 +110,11 @@ function nebula(w, h, home) {
   c.putImageData(image, 0, 0);
   return c.canvas;
 }
-let sky, skyKey, stars;
 function skyMap(w, h, dpr, atlas, home) {
   const c = surface(w * dpr, h * dpr),
-    rand = random(77);
+    rand = random(77),
+    stars = [];
   c.scale(dpr, dpr);
-  stars = [];
   if (atlas) {
     c.fillStyle = '#08131f';
     c.fillRect(0, 0, w, h);
@@ -154,7 +153,29 @@ function skyMap(w, h, dpr, atlas, home) {
       dot(c, x, y, 0.26 + brightness * 0.85, color);
     }
   }
-  return c.canvas;
+  return { canvas: c.canvas, stars };
+}
+// A sky takes over 100 ms to paint. Keep one per view and mode, and while the window is
+// being resized stretch the old one until the size settles.
+const RESIZE_SETTLE = 180;
+const skies = new Map();
+let sky, skySize, nextSize, nextSizeAt;
+function currentSky(w, h, dpr, atlas, home) {
+  const size = [w, h, dpr].join('/');
+  if (size !== skySize) {
+    const now = performance.now();
+    if (size !== nextSize) {
+      nextSize = size;
+      nextSizeAt = now;
+    }
+    if (sky && now - nextSizeAt < RESIZE_SETTLE) return sky;
+    skies.clear();
+    skySize = size;
+  }
+  nextSize = null;
+  const key = [atlas, home].join('/');
+  if (!skies.has(key)) skies.set(key, skyMap(w, h, dpr, atlas, home));
+  return (sky = skies.get(key));
 }
 
 // Cached surface maps. Lighting rotates with the direction of the parent star.
@@ -451,7 +472,7 @@ let lastScene,
 const range = $('.timeline__range'),
   play = $('.timeline__play');
 function syncUI(scene, view) {
-  const landing = document.body.dataset.state !== 'ready';
+  const landing = document.body.dataset.view !== 'system';
   if (landing !== home) {
     home = landing;
     $('.stage').inert = home;
@@ -506,12 +527,8 @@ export function drawBackground(c, scene, time, v) {
   const { width: w, height: h, dpr, zoom } = v;
   const atlas = v.mode === 'atlas';
   const t = v.reducedMotion ? 0 : time;
-  const key = [w, h, dpr, atlas, home].join('/');
-  if (skyKey !== key) {
-    sky = skyMap(w, h, dpr, atlas, home);
-    skyKey = key;
-  }
-  c.drawImage(sky, 0, 0, w, h);
+  const { canvas, stars } = currentSky(w, h, dpr, atlas, home);
+  c.drawImage(canvas, 0, 0, w, h);
   for (const star of stars) {
     c.globalAlpha = 0.51 + 0.33 * Math.cos(t * 1.2 + star.phase);
     flare(c, star.x, star.y, 3 + star.phase * 0.5, '#eef0ff');
@@ -524,6 +541,7 @@ export function drawBackground(c, scene, time, v) {
   // Give small objects a legible silhouette without eclipsing their neighbours.
   const visible = scene.planets.filter((p) => p.appear > 0);
   const starR = Math.max(scene.star.radius * zoom, Math.min(15, Math.min(w, h) * 0.019));
+  scene.star.drawn = starR / zoom;
   obstacles = [[-starR, -starR, starR * 2, starR * 2]];
   for (const p of visible) {
     const x = p.x * zoom,
@@ -533,7 +551,7 @@ export function drawBackground(c, scene, time, v) {
       if (p !== q) space = Math.min(space, 0.46 * Math.hypot(x - q.x * zoom, y - q.y * zoom));
     const minR = Math.min(1.1, Math.min(w, h) * 0.0012);
     const r = Math.max(p.radius * zoom, Math.min(Math.max(3.2, space), 2.5 + minR * (2.5 + p.radius * 0.33)));
-    sizes.set(p, r / zoom);
+    p.drawn = r / zoom;
     obstacles.push([x - r - 3, y - r - 3, 2 * r + 6, 2 * r + 6]);
   }
   if (atlas) {
@@ -594,9 +612,8 @@ export function drawStar(c, p, time, v) {
   else sunBody(c, 0, 0, r, v.reducedMotion ? 0 : time);
   target(c, p, r, v.zoom);
 }
-const sizes = new WeakMap();
-function visibleRadius(p, v) {
-  return sizes.get(p) ?? p.radius;
+function visibleRadius(p) {
+  return p.drawn ?? p.radius;
 }
 function label(c, p, v, r, primary) {
   const z = v.zoom;
@@ -647,7 +664,7 @@ function label(c, p, v, r, primary) {
 }
 export function drawPlanet(c, p, time, v) {
   if (home) return;
-  const r = visibleRadius(p, v),
+  const r = visibleRadius(p),
     atlas = v.mode === 'atlas';
   c.globalAlpha = p.appear;
   if (atlas) atlasBody(c, p.x, p.y, r, p.color === '#000080' ? '#6577ee' : p.color, 1 / v.zoom);
@@ -671,14 +688,14 @@ export function drawMoon(c, m, time, v) {
   if (home) return;
   const p = m.planet,
     z = v.zoom;
-  const d = (visibleRadius(p, v) + Math.max(2 / z, 6) + m.index * Math.max(2 / z, 4)) / m.distance;
+  const d = (visibleRadius(p) + Math.max(2 / z, 6) + m.index * Math.max(2 / z, 4)) / m.distance;
   const x = p.x + (m.x - p.x) * d,
     y = p.y + (m.y - p.y) * d;
   c.globalAlpha = p.appear * 0.86;
   dot(c, x, y, Math.max((0.52 * m.radius) / z, m.radius), '#d9dbf6');
 }
 export function drawLabel(c, p, time, v) {
-  if (!home && !p.selected) label(c, p, v, visibleRadius(p, v), true);
+  if (!home && !p.selected) label(c, p, v, visibleRadius(p), true);
 }
 export function drawComet(c, comet, time, v) {
   if (home) return;

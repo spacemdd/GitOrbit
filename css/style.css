@@ -366,22 +366,22 @@ button[aria-pressed='true'] {
 }
 
 /* The explorer uses the same input as the welcome view. */
-body:not([data-state='ready']) :is(.profile, .dock, .card) {
+body:not([data-view='system']) :is(.profile, .dock, .card) {
   display: none;
 }
-body:not([data-state='ready']) .stage {
+body:not([data-view='system']) .stage {
   pointer-events: none;
 }
-[data-state='ready'] :is(.intro, .intro__demo, .fig) {
+[data-view='system'] :is(.intro, .intro__demo, .fig) {
   display: none;
 }
-[data-state='ready'] .entry {
+[data-view='system'] .entry {
   top: max(env(safe-area-inset-top), clamp(20px, 3.7vh, 42px));
   left: 48%;
   width: min(32%, 400px);
   transform: translateX(-50%);
 }
-[data-state='ready'] .search {
+[data-view='system'] .search {
   height: 45px;
   border-radius: 13px;
   padding: 4px 4px 4px 14px;
@@ -389,16 +389,16 @@ body:not([data-state='ready']) .stage {
   background: var(--glass);
   backdrop-filter: blur(12px);
 }
-[data-state='ready'] .search > svg {
+[data-view='system'] .search > svg {
   width: 19px;
 }
-[data-state='ready'] .search__button {
+[data-view='system'] .search__button {
   padding: 0 13px;
   font-size: 14px;
   gap: 7px;
   border-radius: 9px;
 }
-[data-state='ready'] .search__input {
+[data-view='system'] .search__input {
   font-size: 14px;
 }
 .profile {
@@ -654,12 +654,12 @@ body:not([data-state='ready']) .stage {
 }
 
 /* Keep the entire sky visible around the projection. */
-body:not([data-state='ready']) .app::before {
+body:not([data-view='system']) .app::before {
   background:
     linear-gradient(90deg, #05061199 24%, #05061177 39%, transparent 53%),
     linear-gradient(#04051466, transparent 18%, transparent 80%, #04051499);
 }
-body[data-state='ready'] .app::before {
+body[data-view='system'] .app::before {
   background:
     linear-gradient(95deg, #06071799, transparent 30%),
     linear-gradient(#05061a66, transparent 20%, transparent 78%, #060717aa);
@@ -801,12 +801,12 @@ body[data-state='ready'] .app::before {
   .fig {
     display: none;
   }
-  [data-state='ready'] .entry {
+  [data-view='system'] .entry {
     top: calc(max(14px, env(safe-area-inset-top)) + 50px);
     left: 50%;
     width: min(420px, 100% - 28px);
   }
-  [data-state='ready'] .search__input {
+  [data-view='system'] .search__input {
     font-size: 16px;
   }
   .profile {
@@ -883,10 +883,10 @@ body[data-state='ready'] .app::before {
   }
 }
 @media (max-width: 760px) and (min-height: 580px) {
-  body:not([data-state='ready']) .app::before {
+  body:not([data-view='system']) .app::before {
     background: linear-gradient(#060718b3, transparent 16%, transparent 38%, #050615cc 55%, #05061470 100%);
   }
-  body:not([data-state='ready']) .entry {
+  body:not([data-view='system']) .entry {
     width: min(445px, 89vw);
     left: 50%;
     top: 73.5%;
@@ -915,7 +915,7 @@ body[data-state='ready'] .app::before {
     gap: 6px;
     font-size: 14px;
   }
-  body:not([data-state='ready']) .toast {
+  body:not([data-view='system']) .toast {
     top: 75px;
     bottom: auto;
   }
@@ -974,12 +974,12 @@ body[data-state='ready'] .app::before {
   .topbar {
     padding-top: 7px;
   }
-  [data-state='ready'] .entry {
+  [data-view='system'] .entry {
     top: 7px;
     width: 30%;
     left: 44%;
   }
-  [data-state='ready'] .search {
+  [data-view='system'] .search {
     height: 40px;
   }
   .dock {
@@ -1018,7 +1018,7 @@ body[data-state='ready'] .app::before {
   .intro h2 {
     font-size: 14vw;
   }
-  [data-state='ready'] .entry {
+  [data-view='system'] .entry {
     top: 58px;
     width: 90vw;
     left: 50%;

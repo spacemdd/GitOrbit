@@ -35,6 +35,14 @@ const timeline = createTimeline({
   },
 });
 
+/** Screen pixels covered by the search bar at the top and the controls at the bottom. */
+function insets() {
+  const top = $('search').getBoundingClientRect();
+  const bottom = $('pause').getBoundingClientRect();
+  if (body.dataset.view !== 'system' || !bottom.height) return {};
+  return { top: top.bottom + 8, bottom: camera.height - bottom.top + 12 };
+}
+
 /* ---------- profile ---------- */
 
 function show(profile, state) {
@@ -43,8 +51,9 @@ function show(profile, state) {
   scene = buildScene(profile);
   clock = 0;
   timeline.reset(scene);
-  camera.fit(scene.extent, true);
   body.dataset.state = state;
+  body.dataset.view = state === 'idle' ? 'home' : 'system';
+  camera.fit(scene.extent, true, insets());
   document.title = state === 'idle' ? 'GitOrbit' : `${profile.user.name} · GitOrbit`;
 }
 
@@ -65,6 +74,7 @@ async function openUser(text, { push = true } = {}) {
     const profile = await loadProfile(login, current.signal);
     if (request !== current) return;
     show(profile, 'ready');
+    $('search-input').blur(); // hides the phone keyboard
     if (profile.isStale) toast('GitHub is unavailable, showing a saved copy.');
     else if (!scene.planets.length) toast('This profile has no public repositories yet.');
   } catch (error) {
@@ -106,7 +116,7 @@ function bodyAt(sx, sy) {
   for (const item of [scene.star, ...scene.planets]) {
     if (item.appear === 0) continue;
     const p = camera.toScreen(item.x, item.y);
-    const distance = Math.hypot(p.x - sx, p.y - sy) - Math.max(item.radius * camera.zoom, 8);
+    const distance = Math.hypot(p.x - sx, p.y - sy) - Math.max((item.drawn ?? item.radius) * camera.zoom, 8);
     if (distance < 6 && distance < bestDistance) [best, bestDistance] = [item, distance];
   }
   return best;
@@ -126,6 +136,7 @@ function select(item) {
   if (selected) {
     selected.selected = true;
     camera.goal = null;
+    camera.fitted = false;
     if (selected.kind === 'planet') camera.follow = selected;
     fillCard(selected);
   }
@@ -200,7 +211,7 @@ function setTool(tool) {
 }
 
 const zoomCentre = (factor) => camera.zoomAt(camera.width / 2, camera.height / 2, factor);
-const resetView = () => camera.fit(scene.extent, motion.matches);
+const resetView = () => camera.fit(scene.extent, motion.matches, insets());
 
 $('search').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -284,14 +295,12 @@ function resize() {
   const { width, height } = canvas.getBoundingClientRect();
   const ratio = Math.min(devicePixelRatio || 1, MAX_DPR);
   if (width === camera.width && height === camera.height && ratio === dpr) return;
-  const wasFitted = camera.width > 1 && !camera.follow && camera.x === 0 && camera.y === 0;
-  const first = camera.width <= 1;
   dpr = ratio;
   canvas.width = Math.max(1, Math.round(width * dpr));
   canvas.height = Math.max(1, Math.round(height * dpr));
   camera.width = width;
   camera.height = height;
-  if (first || wasFitted) camera.fit(scene.extent, true);
+  if (camera.fitted) camera.fit(scene.extent, true, insets());
 }
 
 const broken = new Set();

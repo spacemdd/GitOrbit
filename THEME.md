@@ -12,6 +12,7 @@
 | Где | Атрибут | Значения |
 |---|---|---|
 | `body` | `data-state` | `idle`, `loading`, `ready`, `error` |
+| `body` | `data-view` | `home`, `system`: что сейчас на экране. При загрузке и ошибке не меняется |
 | `body` | `data-mode` | `atlas`, `cosmos` |
 | `body` | `data-tool` | `pan`, `comet` |
 | `body` | `data-paused` | `true`, `false` |
@@ -46,6 +47,7 @@
 
 **planet**
 - положение: `x`, `y`, `radius` (8–36), `angle` (направление от звезды; свет падает со стороны `angle + π`)
+- `drawn`: необязательный нарисованный радиус в мировых единицах. Его задаёт theme.js, если рисует тело крупнее `radius`, и по нему же считается клик (так же у star)
 - состояние: `hovered`, `selected`, `appear` (0–1, рождение на шкале времени)
 - вид: `color` (hex языка), `seed` (0–1, постоянный для репозитория), `index` (0 = самый свежий пуш)
 - данные: `name`, `description` или `null`, `language` или `null`, `stars`, `forks`, `isFork`, `isArchived`, `createdAt`, `pushedAt`, `url` или `null`

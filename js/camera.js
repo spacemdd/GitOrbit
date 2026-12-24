@@ -5,7 +5,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function createCamera() {
   const camera = {
-    x: 0, y: 0, zoom: 1, width: 1, height: 1, follow: null, goal: null,
+    x: 0, y: 0, zoom: 1, width: 1, height: 1, follow: null, goal: null, fitted: false,
 
     toWorld: (sx, sy) => ({
       x: camera.x + (sx - camera.width / 2) / camera.zoom,
@@ -18,12 +18,14 @@ export function createCamera() {
 
     pan(dx, dy) {
       camera.follow = camera.goal = null;
+      camera.fitted = false;
       camera.x -= dx / camera.zoom;
       camera.y -= dy / camera.zoom;
     },
     /** Zoom around a screen point, which stays in place. */
     zoomAt(sx, sy, factor) {
       camera.goal = null;
+      camera.fitted = false;
       const before = camera.toWorld(sx, sy);
       camera.zoom = clamp(camera.zoom * factor, MIN_ZOOM, MAX_ZOOM);
       if (camera.follow) return;
@@ -31,11 +33,13 @@ export function createCamera() {
       camera.x += before.x - after.x;
       camera.y += before.y - after.y;
     },
-    /** Show the whole system. */
-    fit(extent, instant) {
+    /** Show the whole system between the panels. top and bottom are covered screen pixels. */
+    fit(extent, instant, { top = 0, bottom = 0 } = {}) {
       camera.follow = null;
-      const zoom = clamp((Math.min(camera.width, camera.height) * 0.47) / extent, MIN_ZOOM, 1.6);
-      camera.goal = { x: 0, y: 0, zoom };
+      camera.fitted = true;
+      const free = Math.max(camera.height - top - bottom, camera.height * 0.4);
+      const zoom = clamp((Math.min(camera.width, free) * 0.47) / extent, MIN_ZOOM, 1.6);
+      camera.goal = { x: 0, y: (bottom - top) / 2 / zoom, zoom };
       if (instant) camera.finish();
     },
     finish() {
@@ -51,7 +55,7 @@ export function createCamera() {
       camera.y += (target.y - camera.y) * k;
       if (camera.goal) {
         camera.zoom += (camera.goal.zoom - camera.zoom) * k;
-        if (!camera.follow && Math.abs(camera.goal.zoom / camera.zoom - 1) < 0.001 && Math.hypot(camera.x, camera.y) * camera.zoom < 0.5) camera.finish();
+        if (!camera.follow && Math.abs(camera.goal.zoom / camera.zoom - 1) < 0.001 && Math.hypot(camera.x - target.x, camera.y - target.y) * camera.zoom < 0.5) camera.finish();
       }
     },
   };
