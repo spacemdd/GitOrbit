@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GitOrbit</title>
+    <meta name="description" content="Turn any GitHub profile into a living planetary system." />
+    <link rel="icon" href="assets/orbit.svg" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-state="idle" data-mode="cosmos" data-tool="pan" data-paused="false">
+    <!-- JS finds elements only by data-js / data-field. Classes, order and nesting are free to change. -->
+    <main class="app">
+      <canvas
+        class="stage"
+        data-js="stage"
+        tabindex="0"
+        role="application"
+        aria-label="Planetary system. Arrow keys switch planets, Enter opens details, plus and minus zoom, 0 resets the view, Space pauses."
+      ></canvas>
+
+      <header class="topbar">
+        <h1 class="logo">
+          <a href="./"><img src="assets/orbit.svg" alt="" />GitOrbit</a>
+        </h1>
+        <div class="modes" role="group" aria-label="Visual mode">
+          <button class="modes__button" type="button" data-js="mode" data-value="cosmos" aria-pressed="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M10 4C9 10 8 12 2 13c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-3-8-9ZM19 2v6m-3-3h6" /></svg
+            >Cosmos
+          </button>
+          <button class="modes__button" type="button" data-js="mode" data-value="atlas" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9.5" />
+              <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+              <path d="M3 9h18M3 15h18" /></svg
+            >Atlas
+          </button>
+        </div>
+        <button class="help" popovertarget="guide" aria-label="Field guide">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14" /></svg
+          ><span>Field guide</span>
+        </button>
+      </header>
+
+      <section class="entry" aria-label="Explore GitHub">
+        <div class="intro" data-js="intro">
+          <h2>Your GitHub,<br /><em>in orbit.</em></h2>
+          <p>
+            Turn any GitHub profile into a living solar system. Explore repositories as planets, each with its
+            own orbit.
+          </p>
+        </div>
+        <form class="search" data-js="search" role="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M12 .7a11.55 11.55 0 0 0-3.65 22.51c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.95.11-.74.41-1.25.74-1.54-2.56-.29-5.26-1.28-5.26-5.71 0-1.26.45-2.29 1.19-3.1-.12-.3-.51-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.44-2.7 5.41-5.28 5.7.42.36.79 1.06.79 2.15v3.17c0 .32.21.68.8.56A11.55 11.55 0 0 0 12 .7Z"
+            />
+          </svg>
+          <label class="visually-hidden" for="user">GitHub username</label>
+          <input
+            class="search__input"
+            id="user"
+            name="user"
+            data-js="search-input"
+            type="text"
+            placeholder="GitHub username"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="100"
+          />
+          <button class="search__button" type="submit" aria-label="Launch">
+            <span>Launch</span
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+          </button>
+        </form>
+        <button class="intro__demo" type="button" data-js="demo">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7Z" fill="currentColor" stroke="none" /></svg
+          >Explore demo
+        </button>
+      </section>
+
+      <aside id="guide" popover aria-label="Field guide">
+        <button class="card__close" popovertarget="guide" popovertargetaction="hide" aria-label="Close guide">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+        </button>
+        <h2>Field guide</h2>
+        <p>
+          Select the central star for the profile or a planet for a repository. The map shows up to 40 recently
+          pushed public repositories.
+        </p>
+        <dl class="card__facts">
+          <dt>Planet size</dt>
+          <dd>GitHub stars</dd>
+          <dt>Color</dt>
+          <dd>Main language</dd>
+          <dt>Inner orbits</dt>
+          <dd>Recent pushes</dd>
+          <dt>Moons</dt>
+          <dd>Fork activity</dd>
+          <dt>Outer belt</dt>
+          <dd>Followers &amp; extra repos</dd>
+        </dl>
+        <p>
+          Drag to pan. Scroll or pinch to zoom. Select Comet and drag to launch, or hold Shift while dragging.
+          Replay reveals when projects were created.
+        </p>
+        <dl class="card__facts">
+          <dt>Focus map</dt>
+          <dd>Tab</dd>
+          <dt>Cycle &amp; open</dt>
+          <dd>Arrows · Enter</dd>
+          <dt>Zoom &amp; reset</dt>
+          <dd>+ / − · 0</dd>
+          <dt>Pause &amp; close</dt>
+          <dd>Space · Esc</dd>
+        </dl>
+      </aside>
+
+      <section class="profile" aria-label="System summary">
+        <div class="kicker" id="source"></div>
+        <h2 id="system"></h2>
+        <div id="stats"></div>
+        <ul id="key"></ul>
+      </section>
+      <div class="fig" aria-hidden="true"><b></b> Demo system <i></i> 01</div>
+
+      <aside class="card" data-js="card" data-open="false" data-kind="planet" aria-label="Details" inert>
+        <button class="card__close" type="button" data-js="card-close" aria-label="Close">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+        </button>
+        <img class="card__avatar" data-field="avatar" alt="" width="64" height="64" hidden />
+        <h2 class="card__title" data-field="title"></h2>
+        <p class="card__description" data-field="description"></p>
+        <dl class="card__facts" data-field="facts"></dl>
+        <a class="card__link" data-field="link" target="_blank" rel="noopener noreferrer" hidden
+          >Open on GitHub</a
+        >
+      </aside>
+
+      <div class="dock">
+        <div class="controls" role="group" aria-label="View controls">
+          <button
+            class="controls__button"
+            type="button"
+            data-js="comet"
+            aria-pressed="false"
+            title="Drag on the map to launch a comet"
+            aria-label="Comet"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="8" cy="16" r="5" />
+              <path d="M4 13l9-9m-2 8 9-9m-9 17 9-9" /></svg
+            ><span>Comet</span>
+          </button>
+          <button
+            class="controls__button"
+            type="button"
+            title="Pause or resume (Space)"
+            data-js="pause"
+            aria-pressed="false"
+          >
+            Pause
+          </button>
+          <button
+            class="controls__button"
+            type="button"
+            data-js="zoom-in"
+            title="Zoom in (+)"
+            aria-label="Zoom in"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
+          </button>
+          <button
+            class="controls__button"
+            type="button"
+            data-js="zoom-out"
+            title="Zoom out (−)"
+            aria-label="Zoom out"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+          </button>
+          <button
+            class="controls__button"
+            type="button"
+            data-js="reset"
+            title="Fit system (0)"
+            aria-label="Reset"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+              <circle cx="12" cy="12" r="2" />
+            </svg>
+          </button>
+          <button class="controls__button" type="button" data-js="share" title="Copy link" aria-label="Share">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M9.5 14.5l5-5M11 6l2-2a5 5 0 0 1 7 7l-3 3a5 5 0 0 1-6 .8M13 9.2A5 5 0 0 0 7 10l-3 3a5 5 0 0 0 7 7l2-2"
+              /></svg
+            ><span>Share</span>
+          </button>
+        </div>
+
+        <div class="timeline">
+          <button class="timeline__play" type="button" data-js="timeline-play">Replay</button>
+          <span id="since"></span>
+          <input
+            class="timeline__range"
+            type="range"
+            data-js="timeline-range"
+            min="0"
+            max="1000"
+            value="1000"
+            aria-label="Timeline"
+          />
+          <output class="timeline__date" data-js="timeline-date"></output>
+        </div>
+      </div>
+      <div class="toast" data-js="toast" data-open="false" role="status" aria-live="polite"></div>
+    </main>
+
+    <noscript>GitOrbit needs JavaScript.</noscript>
+    <script>
+      // JS modules do not load from file://, so explain that instead of showing an empty page.
+      if (location.protocol === 'file:') {
+        document.body.textContent =
+          'Run "python -m http.server" in the project folder and open http://localhost:8000';
+      }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
